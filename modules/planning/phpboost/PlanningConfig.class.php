@@ -3,7 +3,7 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.0 - last update: 2026 12 07
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
@@ -19,7 +19,7 @@ class PlanningConfig extends AbstractConfigData
     /**
      * @method Get authorizations
      */
-    public function get_authorizations()
+    public function get_authorizations(): array
     {
         return $this->get_property(self::AUTHORIZATIONS);
     }
@@ -28,7 +28,7 @@ class PlanningConfig extends AbstractConfigData
      * @method Set authorizations
      * @params string[] $array Array of authorizations
      */
-    public function set_authorizations(Array $authorizations)
+    public function set_authorizations(Array $authorizations): void
     {
         $this->set_property(self::AUTHORIZATIONS, $authorizations);
     }
@@ -36,7 +36,7 @@ class PlanningConfig extends AbstractConfigData
     /**
      * @method Get default values.
      */
-    public function get_default_values()
+    public function get_default_values(): array
     {
         return array(
           self::AUTHORIZATIONS => array('r-1' => 1, 'r0' => 5, 'r1' => 15)
@@ -47,7 +47,7 @@ class PlanningConfig extends AbstractConfigData
      * @method Load planning configuration.
      * @return PlanningConfig
      */
-    public static function load()
+    public static function load(): self
     {
         return ConfigManager::load(__CLASS__, 'planning', 'config');
     }
@@ -55,7 +55,7 @@ class PlanningConfig extends AbstractConfigData
     /**
      * @method Saves the planning configuration in the database. It becomes persistent.
      */
-    public static function save()
+    public static function save(): void
     {
         ConfigManager::save('planning', self::load(), 'config');
     }
