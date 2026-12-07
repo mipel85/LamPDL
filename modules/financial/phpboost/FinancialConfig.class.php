@@ -54,7 +54,7 @@ class FinancialConfig extends AbstractConfigData
     /**
      * @method Get default values.
      */
-    public function get_default_values()
+    public function get_default_values(): array
     {
         return array(
             self::WINTER_BREAK     => false,
