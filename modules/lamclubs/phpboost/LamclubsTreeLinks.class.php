@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 01 20
+ * @version     PHPBoost 6.0 - last update: 2026 12 07
  * @since       PHPBoost 6.0 - 2024 12 11
  */
 
 class LamclubsTreeLinks implements ModuleTreeLinksExtensionPoint
 {
-    public function get_actions_tree_links()
+    public function get_actions_tree_links(): ModuleTreeLinks
     {
         $lang = LangLoader::get_all_langs('lamclubs');
         $tree = new ModuleTreeLinks();

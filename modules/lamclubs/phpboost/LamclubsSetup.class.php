@@ -3,20 +3,20 @@
  * @copyright   &copy; 2005-2025 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2025 01 12
+ * @version     PHPBoost 6.0 - last update: 2027 12 07
  * @since       PHPBoost 6.0 - 2024 12 11
  */
 
 class LamclubsSetup extends DefaultModuleSetup
 {
-    public static $lamclubs_table;
+    public static string $lamclubs_table;
 
     public static function __static(): void
     {
         self::$lamclubs_table = PREFIX . 'lamclubs';
     }
 
-    public function upgrade($installed_version)
+    public function upgrade($installed_version): mixed
     {
         return '6.0.0';
     }
@@ -35,17 +35,17 @@ class LamclubsSetup extends DefaultModuleSetup
         CacheManager::invalidate('module', 'lamclubs');
     }
 
-    private function drop_tables()
+    private function drop_tables(): void
     {
         PersistenceContext::get_dbms_utils()->drop(array(self::$lamclubs_table));
     }
 
-    private function create_tables()
+    private function create_tables(): void
     {
         $this->create_lamclubs_table();
     }
 
-    private function create_lamclubs_table()
+    private function create_lamclubs_table(): void
     {
         $fields = array(
             'club_id'     => array('type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1),
@@ -63,12 +63,12 @@ class LamclubsSetup extends DefaultModuleSetup
         PersistenceContext::get_dbms_utils()->create_table(self::$lamclubs_table, $fields, $options);
     }
 
-    private function insert_data()
+    private function insert_data(): void
     {
-        $file = PATH_TO_ROOT . '/lamclubs/data/lamclubs.csv';
+        $file = PATH_TO_ROOT . '/modules/lamclubs/data/lamclubs.csv';
         if (($handle = fopen($file, 'r')) !== FALSE)
         {
-            while(($data = fgetcsv($handle, 1000, ';')) !== FALSE)
+            while(($data = fgetcsv($handle, 1000, ';', '"', '\\')) !== FALSE)
             {
                 PersistenceContext::get_querier()->insert(self::$lamclubs_table, array(
                     'club_id'     => $data[0],
