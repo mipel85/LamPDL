@@ -11,7 +11,7 @@ class LamclubsSetup extends DefaultModuleSetup
 {
     public static $lamclubs_table;
 
-    public static function __static()
+    public static function __static(): void
     {
         self::$lamclubs_table = PREFIX . 'lamclubs';
     }
@@ -21,14 +21,14 @@ class LamclubsSetup extends DefaultModuleSetup
         return '6.0.0';
     }
 
-    public function install()
+    public function install(): void
     {
         $this->drop_tables();
         $this->create_tables();
         $this->insert_data();
     }
 
-    public function uninstall()
+    public function uninstall(): void
     {
         $this->drop_tables();
         ConfigManager::delete('lamclubs', 'config');
