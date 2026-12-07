@@ -3,7 +3,7 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.0 - last update: 2026 12 07
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
@@ -12,20 +12,20 @@ class FinancialSetup extends DefaultModuleSetup
     public static $financial_request_table;
     public static $financial_budget_table;
 
-    public static function __static()
+    public static function __static(): void
     {
         self::$financial_request_table = PREFIX . 'financial_request';
         self::$financial_budget_table = PREFIX . 'financial_budget';
     }
 
-    public function install()
+    public function install(): void
     {
         $this->drop_tables();
         $this->create_tables();
         $this->insert_data();
     }
 
-    public function uninstall()
+    public function uninstall(): void
     {
         $this->drop_tables();
         ConfigManager::delete('financial', 'config');

@@ -37,7 +37,7 @@ class FinancialConfig extends AbstractConfigData
      * @method Get authorizations
      * @return array
      */
-    public function get_authorizations()
+    public function get_authorizations(): array
     {
         return $this->get_property(self::AUTHORIZATIONS);
     }
@@ -46,7 +46,7 @@ class FinancialConfig extends AbstractConfigData
      * @method Set authorizations
      * @param array Array of authorizations
      */
-    public function set_authorizations(array $authorizations)
+    public function set_authorizations(array $authorizations): void
     {
         $this->set_property(self::AUTHORIZATIONS, $authorizations);
     }
@@ -67,7 +67,7 @@ class FinancialConfig extends AbstractConfigData
      * @method Load financial configuration.
      * @return FinancialConfig
      */
-    public static function load()
+    public static function load(): self
     {
         return ConfigManager::load(__CLASS__, 'financial', 'config');
     }
@@ -75,7 +75,7 @@ class FinancialConfig extends AbstractConfigData
     /**
      * @method Saves financial configuration in database. It becomes persistent.
      */
-    public static function save()
+    public static function save(): void
     {
         ConfigManager::save('financial', self::load(), 'config');
     }
