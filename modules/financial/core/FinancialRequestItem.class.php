@@ -244,7 +244,7 @@ class FinancialRequestItem
             'lamclubs_id'         => $this->get_lamclubs_id(),
             'event_date'          => $this->get_event_date()->get_timestamp(),
             'creation_date'       => $this->get_creation_date()->get_timestamp(),
-            'estimate_amount'     => $this->get_estimate_amount(),
+            'estimate_amount'     => $this->get_estimate_amount() ?? 0,
             'invoice_url'         => $this->get_invoice_url()->relative(),
             'amount_paid'         => $this->get_amount_paid(),
             'agreement'           => $this->get_agreement_state(),
