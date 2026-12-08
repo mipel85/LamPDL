@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 18
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 02 09
  * @contributor Mipel <mipel@phpboost.com>
  */
 class FinancialRequestsMonitoringListController extends DefaultModuleController
 {
-    private $items_number = 0;
-    private $ids = array();
+    private int $items_number = 0;
+    private array $ids = array();
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -22,7 +22,7 @@ class FinancialRequestsMonitoringListController extends DefaultModuleController
         return $this->generate_response($current_page);
     }
 
-    private function build_table($request)
+    private function build_table(HTTPRequestCustom $request): int
     {
         $columns = array(
             new HTMLTableColumn(TextHelper::ucfirst($this->lang['financial.budget.domain']), 'budget_domain'),
@@ -169,7 +169,7 @@ class FinancialRequestsMonitoringListController extends DefaultModuleController
         return $table->get_page_number();
     }
 
-    private function build_select_year(HTTPRequestCustom $request)
+    private function build_select_year(HTTPRequestCustom $request): void
     {
         /* construction du sélecteur de dates */
         $request_fiscal_year = $request->get_value('year', '');
@@ -209,7 +209,7 @@ class FinancialRequestsMonitoringListController extends DefaultModuleController
         $this->view->put('SELECT_YEAR', $select_year->display());
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!FinancialAuthorizationsService::check_authorizations()->moderation())
         {
@@ -218,7 +218,7 @@ class FinancialRequestsMonitoringListController extends DefaultModuleController
         }
     }
 
-    private function generate_response($page = 1)
+    private function generate_response(int $page = 1): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
 
@@ -233,7 +233,7 @@ class FinancialRequestsMonitoringListController extends DefaultModuleController
         return $response;
     }
 
-    protected function get_template_string_content()
+    protected function get_template_string_content(): string
     {
         return '# INCLUDE MESSAGE_HELPER # # INCLUDE SELECT_YEAR # # INCLUDE CONTENT #';
     }

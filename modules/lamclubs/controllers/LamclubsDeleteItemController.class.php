@@ -3,15 +3,15 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 01 18
  */
 
 class LamclubsDeleteItemController extends ModuleController
 {
-    private $item;
+    private LamclubsItem $item;
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         AppContext::get_session()->csrf_get_protect();
 
@@ -25,14 +25,14 @@ class LamclubsDeleteItemController extends ModuleController
 
         LamclubsService::delete($item->get_club_id());
 
-        if (!LamclubsAuthorizationsService::check_authorizations()->write() && LamclubsAuthorizationsService::check_authorizations()->contribution()) ContributionService::generate_cache();
+       // if (!LamclubsAuthorizationsService::check_authorizations()->write() && LamclubsAuthorizationsService::check_authorizations()->contribution()) ContributionService::generate_cache();
 
         HooksService::execute_hook_action('delete', self::$module_id, $item->get_properties());
 
         AppContext::get_response()->redirect(LamclubsUrlBuilder::home(), StringVars::replace_vars(LangLoader::get_message('lamclubs.message.success.delete', 'common', 'lamclubs'), array('name' => $item->get_name())));
     }
 
-    private function get_item(HTTPRequestCustom $request)
+    private function get_item(HTTPRequestCustom $request): LamclubsItem
     {
         $club_id = $request->get_getint('club_id', 0);
 
@@ -48,6 +48,7 @@ class LamclubsDeleteItemController extends ModuleController
                 DispatchManager::redirect($error_controller);
             }
         }
+        DispatchManager::redirect(PHPBoostErrors::unexisting_page());
     }
 }
 ?>

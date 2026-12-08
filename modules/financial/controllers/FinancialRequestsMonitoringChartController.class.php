@@ -3,25 +3,25 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class FinancialRequestsMonitoringChartController extends DefaultModuleController
 {
-    private static $db_querier;
+    private static DBQuerier $db_querier;
 
-    public static function __static()
+    public static function __static(): void
     {
         self::$db_querier = PersistenceContext::get_querier();
     }
 
-    protected function get_template_to_use()
+    protected function get_template_to_use(): Template
     {
         return new FileTemplate('financial/FinancialRequestsMonitoringChartController.tpl');
     }
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $columns_disabled = ThemesManager::get_theme(AppContext::get_current_user()->get_theme())->get_columns_disabled();
         $columns_disabled->set_disable_left_columns(true);
@@ -31,12 +31,12 @@ class FinancialRequestsMonitoringChartController extends DefaultModuleController
         return $this->generate_response($request);
     }
 
-    private function build_view(HTTPRequestCustom $request)
+    private function build_view(HTTPRequestCustom $request): void
     {
         $this->build_chart_budgets_used();
     }
 
-    private function build_chart_budgets_used()
+    private function build_chart_budgets_used(): void
     {
         $this->view->put('FISCAL_YEAR', FinancialBudgetService::get_current_fiscal_year());      
 
@@ -52,7 +52,7 @@ class FinancialRequestsMonitoringChartController extends DefaultModuleController
         }
     }
 
-    private function generate_response(HTTPRequestCustom $request)
+    private function generate_response(HTTPRequestCustom $request): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
 

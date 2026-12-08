@@ -3,12 +3,12 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2025 07 04
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 class PlanningItemFormController extends DefaultModuleController
 {
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -29,7 +29,7 @@ class PlanningItemFormController extends DefaultModuleController
         return $this->generate_response($this->view);
     }
 
-    private function build_form(HTTPRequestCustom $request)
+    private function build_form(HTTPRequestCustom $request): void
     {
         $item = $this->get_item();
 
@@ -183,7 +183,7 @@ class PlanningItemFormController extends DefaultModuleController
         $this->form = $form;
     }
 
-    protected function get_template_string_content()
+    protected function get_template_string_content(): string
     {
         return '
             # INCLUDE MESSAGE_HELPER #
@@ -192,7 +192,7 @@ class PlanningItemFormController extends DefaultModuleController
         ';
     }
 
-    private function build_options()
+    private function build_options(): Template
     {
         $view = new FileTemplate('planning/PlanningJS.tpl');
         $view->add_lang($this->lang);
@@ -200,7 +200,7 @@ class PlanningItemFormController extends DefaultModuleController
         return $view;
     }
 
-    private function send_email($state = '')
+    private function send_email(string $state = ''): bool
     {
         /* récupération des champs du formulaire pour définir le contenu du mail */
         /* récupération du département concerné par l'activité */
@@ -241,7 +241,7 @@ class PlanningItemFormController extends DefaultModuleController
 
 
         /* envoi mail de nouvelle contribution aux délégués départementaux et suppléants si adresse mail existante */
-        $delegates_liste_email = LamclubsService::get_recipient_email($infos[1] ?? ''); /* teste si adresse mail non vide */
+        $delegates_liste_email = LamclubsService::get_recipient_email((int)($infos[1] ?? 0)); /* teste si adresse mail non vide */
         foreach ($delegates_liste_email as $delegates_recipient)
         {
             $item_email->add_recipient($delegates_recipient['recipient_email']);
@@ -251,7 +251,7 @@ class PlanningItemFormController extends DefaultModuleController
         return $send_email->try_to_send($item_email);
     }
 
-    private function build_contribution_fieldset($form)
+    private function build_contribution_fieldset(HTMLForm $form): void
     {
         if ($this->get_item()->get_id() === null && $this->is_contributor_member())
         {
@@ -272,12 +272,12 @@ class PlanningItemFormController extends DefaultModuleController
         }
     }
 
-    private function is_contributor_member()
+    private function is_contributor_member(): bool
     {
         return (!CategoriesAuthorizationsService::check_authorizations()->write() && CategoriesAuthorizationsService::check_authorizations()->contribution());
     }
 
-    private function get_item()
+    private function get_item(): PlanningItem
     {
         if ($this->item === null)
         {
@@ -303,7 +303,7 @@ class PlanningItemFormController extends DefaultModuleController
         return $this->item;
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         $item = $this->get_item();
 
@@ -329,27 +329,27 @@ class PlanningItemFormController extends DefaultModuleController
         }
     }
 
-    private function save()
+    private function save(): void
     {
         $item = $this->get_item();
 
-        $item->set_lamclubs_id($this->form->get_value('club_infos')->get_raw_value());
+        $item->set_lamclubs_id((int)$this->form->get_value('club_infos')->get_raw_value());
         if (CategoriesService::get_categories_manager()->get_categories_cache()->has_categories())
-            $item->set_id_category($this->form->get_value('id_category')->get_raw_value());
-        $item->set_activity_other($this->form->get_value('activity_other'));
+            $item->set_id_category((int)$this->form->get_value('id_category')->get_raw_value());
+        $item->set_activity_other((string)$this->form->get_value('activity_other'));
         $item->set_rewrited_link(Url::encode_rewrite($item->get_category()->get_name()));
-        $item->set_activity_detail($this->form->get_value('activity_detail'));
+        $item->set_activity_detail((string)$this->form->get_value('activity_detail'));
         $item->set_start_date($this->form->get_value('start_date'));
-        $item->set_end_date_enabled($this->form->get_value('end_date_enabled'));
+        $item->set_end_date_enabled((int)$this->form->get_value('end_date_enabled'));
         if ($this->form->get_value('end_date_enabled'))
             $item->set_end_date($this->form->get_value('end_date'));
 
-        $item->set_more_infos($this->form->get_value('more_infos'));
-        $item->set_phone($this->form->get_value('phone'));
-        $item->set_website_url(new Url($this->form->get_value('website_url')));
-        $item->set_thumbnail($this->form->get_value('thumbnail'));
-        $item->set_email($this->form->get_value('email'));
-        $item->set_content($this->form->get_value('content'));
+        $item->set_more_infos((string)$this->form->get_value('more_infos'));
+        $item->set_phone((string)$this->form->get_value('phone'));
+        $item->set_website_url(new Url((string)$this->form->get_value('website_url')));
+        $item->set_thumbnail((string)$this->form->get_value('thumbnail'));
+        $item->set_email((string)$this->form->get_value('email'));
+        $item->set_content((string)$this->form->get_value('content'));
         $item->set_location($this->form->get_value('location'));
 
         if ($this->config->is_googlemaps_available())
@@ -394,7 +394,7 @@ class PlanningItemFormController extends DefaultModuleController
         $this->contribution_actions($item);
     }
 
-    private function contribution_actions(PlanningItem $item)
+    private function contribution_actions(PlanningItem $item): void
     {
         if ($this->is_contributor_member())
         {
@@ -437,7 +437,7 @@ class PlanningItemFormController extends DefaultModuleController
         }
     }
 
-    private function redirect()
+    private function redirect(): void
     {
         $item = $this->get_item();
         $category = $item->get_category();
@@ -462,7 +462,7 @@ class PlanningItemFormController extends DefaultModuleController
         }
     }
 
-    private function generate_response(View $view)
+    private function generate_response(View $view): SiteDisplayResponse
     {
         $item = $this->get_item();
 

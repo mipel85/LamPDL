@@ -3,7 +3,7 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Julien BRISWALTER <j1.seth@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 14
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 4.0 - 2014 08 24
  * @contributor Kevin MASSY <reidlos@phpboost.com>
  * @contributor Arnaud GENET <elenwii@phpboost.com>
@@ -12,12 +12,12 @@
 
 class FinancialBudgetArchivedController extends DefaultModuleController
 {
-    protected function get_template_to_use()
+    protected function get_template_to_use(): Template
     {
         return new FileTemplate('financial/FinancialBudgetArchivesController.tpl');
     }
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -26,7 +26,7 @@ class FinancialBudgetArchivedController extends DefaultModuleController
         return $this->generate_response($request);
     }
 
-    private function build_view(HTTPRequestCustom $request)
+    private function build_view(HTTPRequestCustom $request): void
     {
         $budget_archive_tables = PersistenceContext::get_dbms_utils()->list_module_tables('financial_budget_');
         $requested_year = !is_null($request->get_value('year', '')) ? $request->get_value('year', '') : '';
@@ -75,7 +75,7 @@ class FinancialBudgetArchivedController extends DefaultModuleController
         if (count($budget_archive_tables) > 1 || empty($requested_year)) $this->build_year_form($request);
     }
 
-    private function build_year_form(HTTPRequestCustom $request)
+    private function build_year_form(HTTPRequestCustom $request): void
     {
         $requested_year = $request->get_value('year', '');
         $form = new HTMLForm(__CLASS__, '', false);
@@ -108,12 +108,12 @@ class FinancialBudgetArchivedController extends DefaultModuleController
         $this->view->put('YEARS_FORM', $form->display());
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         
     }
 
-    private function generate_response(HTTPRequestCustom $request)
+    private function generate_response(HTTPRequestCustom $request): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
 

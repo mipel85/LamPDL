@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2025 01 29
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 02 09
  */
 
 class FinancialRequestOngoingController extends DefaultModuleController
 {
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $item = $this->get_item($request);
 
@@ -29,7 +29,7 @@ class FinancialRequestOngoingController extends DefaultModuleController
         );
     }
 
-    private function send_email(HTTPRequestCustom $request)
+    private function send_email(HTTPRequestCustom $request): bool
     {
         $id = $request->get_getint('id', 0);
         $item = $this->get_item($request);
@@ -60,7 +60,7 @@ class FinancialRequestOngoingController extends DefaultModuleController
         return $send_email->try_to_send($item_email);
     }
 
-    private function get_item(HTTPRequestCustom $request)
+    private function get_item(HTTPRequestCustom $request): FinancialRequestItem
     {
         $id = $request->get_getint('id', 0);
         if (!empty($id)) {
@@ -71,6 +71,6 @@ class FinancialRequestOngoingController extends DefaultModuleController
                 $error_controller = PHPBoostErrors::unexisting_page();
                 DispatchManager::redirect($error_controller);
             }
-        }
+        } DispatchManager::redirect(PHPBoostErrors::unexisting_page());
     }
 }

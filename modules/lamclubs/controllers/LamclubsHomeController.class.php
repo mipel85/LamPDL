@@ -3,15 +3,15 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 01 18
  */
 
 class LamclubsHomeController extends DefaultModuleController
 {
-    private $display_multiple_delete = false;
+    private bool $display_multiple_delete = false;
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -20,16 +20,16 @@ class LamclubsHomeController extends DefaultModuleController
         return $this->generate_response();
     }
 
-    private function build_table()
+    private function build_table(): void
     {
         $controls = LamclubsAuthorizationsService::check_authorizations()->moderation();
-        $table_model = new SQLHTMLTableModel(LamclubsSetup::$lamclubs_table, 'table', array(
+        $columns = array(
           new HTMLTableColumn($this->lang['lamclubs.ffam.number'], 'ffam_nb'),
           new HTMLTableColumn($this->lang['lamclubs.department'], 'department'),
           new HTMLTableColumn($this->lang['common.name'], 'name'),
-          new HTMLTableColumn($this->lang['common.website'], 'website_url'),
-          $controls ? new HTMLTableColumn($this->lang['common.moderation'], '', array('sr-only' => true)) : ''
-          ), new HTMLTableSortingRule('ffam_nb', HTMLTableSortingRule::ASC));
+          new HTMLTableColumn($this->lang['common.website'], 'website_url'));
+        if ($controls) $columns[] = new HTMLTableColumn($this->lang['common.moderation'], '', array('sr-only' => true));
+        $table_model = new SQLHTMLTableModel(LamclubsSetup::$lamclubs_table, 'table', $columns, new HTMLTableSortingRule('ffam_nb', HTMLTableSortingRule::ASC));
 
         $table_model->set_filters_menu_title($this->lang['lamclubs.filter.items']);
         $table_model->add_filter(new HTMLTableLikeFromListSQLFilter('department', 'filter2', $this->lang['lamclubs.department'],
@@ -68,9 +68,9 @@ class LamclubsHomeController extends DefaultModuleController
                 new HTMLTableRowCell($item->get_ffam_nb(),'align-left'),
                 new HTMLTableRowCell($this->lang['lamclubs.' . $item->get_department()], 'align-left'),
                 new HTMLTableRowCell($item->get_name(), 'align-left'),
-                new HTMLTableRowCell($c_visit ? new LinkHTMLElement(LamclubsUrlBuilder::visit_item($item->get_club_id()), $this->lang['common.website']) : ''),
-                $controls ? new HTMLTableRowCell($edit_item->display() . $delete_item->display()) : ''
-            );
+                new HTMLTableRowCell($c_visit ? new LinkHTMLElement(LamclubsUrlBuilder::visit_item($item->get_club_id()), $this->lang['common.website']) : ''));
+            if ($controls) $row[] = new HTMLTableRowCell($edit_item->display() . $delete_item->display());
+
 
             $results[] = new HTMLTableRow($row);
         }
@@ -79,7 +79,7 @@ class LamclubsHomeController extends DefaultModuleController
         $this->view->put('CONTENT', $table->display());
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!LamclubsAuthorizationsService::check_authorizations()->read())
         {
@@ -88,7 +88,7 @@ class LamclubsHomeController extends DefaultModuleController
         }
     }
 
-    private function generate_response()
+    private function generate_response(): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
 
@@ -104,7 +104,7 @@ class LamclubsHomeController extends DefaultModuleController
         return $response;
     }
 
-    public static function get_view()
+    public static function get_view(): Template
     {
         $object = new self('lamclubs');
         $object->check_authorizations();

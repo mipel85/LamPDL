@@ -3,15 +3,15 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 02 08
  */
 
 class FinancialHomeController extends DefaultModuleController
 {
-    private $hide_delete_input = array();
+    private array $hide_delete_input = array();
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -27,7 +27,7 @@ class FinancialHomeController extends DefaultModuleController
         return $this->generate_response($current_page);
     }
 
-    private function build_table()
+    private function build_table(): int
     {
         $columns = array(
             new HTMLTableColumn($this->lang['financial.budget.domain'], 'budget_domain'),
@@ -124,7 +124,7 @@ class FinancialHomeController extends DefaultModuleController
         return $table->get_page_number();
     }
 
-    protected function get_template_string_content()
+    protected function get_template_string_content(): string
     {
         return '
             # INCLUDE MENU #
@@ -133,7 +133,7 @@ class FinancialHomeController extends DefaultModuleController
         ';
     }
 
-    private function build_warnings()
+    private function build_warnings(): void
     {
         $this->view = new FileTemplate('financial/FinancialWarningsController.tpl');
         $this->view->add_lang(LangLoader::get_all_langs('financial'));
@@ -145,7 +145,7 @@ class FinancialHomeController extends DefaultModuleController
         ));
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!FinancialAuthorizationsService::check_authorizations()->read())
         {
@@ -154,7 +154,7 @@ class FinancialHomeController extends DefaultModuleController
         }
     }
 
-    private function generate_response($page = 1)
+    private function generate_response(int $page = 1): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
         $graphical_environment = $response->get_graphical_environment();
@@ -168,7 +168,7 @@ class FinancialHomeController extends DefaultModuleController
         return $response;
     }
 
-    public static function get_view()
+    public static function get_view(): Template
     {
         $object = new self('financial');
         $object->check_authorizations();

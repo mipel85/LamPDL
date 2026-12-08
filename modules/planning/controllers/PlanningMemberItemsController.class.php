@@ -3,19 +3,19 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class PlanningMemberItemsController extends DefaultModuleController
 {
-    private $member;
-    private $items_number = 0;
-    private $ids = array();
-    private $hide_delete_input = array();
-    private $display_multiple_delete = true;
+    private ?User $member = null;
+    private int $items_number = 0;
+    private array $ids = array();
+    private array $hide_delete_input = array();
+    private bool $display_multiple_delete = true;
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -26,7 +26,7 @@ class PlanningMemberItemsController extends DefaultModuleController
         return $this->generate_response($current_page);
     }
 
-    private function build_table(HTTPRequestCustom $request)
+    private function build_table(HTTPRequestCustom $request): int
     {
         $columns = array(
             new HTMLTableColumn($this->lang['date.date'], 'start_date'),
@@ -129,7 +129,7 @@ class PlanningMemberItemsController extends DefaultModuleController
         return $table->get_page_number();
     }
 
-    private function execute_multiple_delete_if_needed(HTTPRequestCustom $request)
+    private function execute_multiple_delete_if_needed(HTTPRequestCustom $request): void
     {
         if ($request->get_string('delete-selected-elements', false))
         {
@@ -161,7 +161,7 @@ class PlanningMemberItemsController extends DefaultModuleController
         }
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!CategoriesAuthorizationsService::check_authorizations()->read())
         {
@@ -170,7 +170,7 @@ class PlanningMemberItemsController extends DefaultModuleController
         }
     }
 
-    private function generate_response($page = 1)
+    private function generate_response(int $page = 1): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
         $graphical_environment = $response->get_graphical_environment();
@@ -185,7 +185,7 @@ class PlanningMemberItemsController extends DefaultModuleController
         return $response;
     }
 
-    protected function get_member()
+    protected function get_member(): ?User
     {
         if ($this->member === null)
         {
@@ -195,7 +195,7 @@ class PlanningMemberItemsController extends DefaultModuleController
         return $this->member;
     }
 
-    public static function get_view()
+    public static function get_view(): Template
     {
         $object = new self('planning');
         $object->check_authorizations();

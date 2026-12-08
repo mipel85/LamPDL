@@ -5,19 +5,19 @@
  * @copyright   &copy; 2005-2026 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Julien BRISWALTER <j1.seth@phpboost.com>
- * @version     PHPBoost 6.1 - last update: 2026 02 05
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2021 03 22
  * @contributor Sebastien LARTIGUE <babsolune@phpboost.com>
 */
 
 class PlanningHTMLTableCategorySQLFilter extends AbstractHTMLTableFilter implements SQLFragmentBuilder
 {
-	private static $param_id_index = 0;
+	private static int $param_id_index = 0;
 
-	private $db_field;
-	private $options = array();
+	private string $db_field;
+	private array $options = array();
 
-	public function __construct($name, $label = '', $db_field = 'id_category')
+	public function __construct(string $name, string $label = '', string $db_field = 'id_category')
 	{
 		$this->db_field = $db_field;
 		$label = !empty($label) ? $label : LangLoader::get_message('category.category', 'category-lang');
@@ -37,7 +37,7 @@ class PlanningHTMLTableCategorySQLFilter extends AbstractHTMLTableFilter impleme
 	/**
 	 * {@inheritdoc}
 	 */
-	public function get_sql()
+	public function get_sql(): mixed
 	{
 		$parameter_name = $this->get_sql_value_parameter_prefix() . '_' . $this->db_field;
 		$query = $this->get_value()->get_raw_value() != 'all' ? $this->db_field . ' = :' . $parameter_name : '';
@@ -48,7 +48,7 @@ class PlanningHTMLTableCategorySQLFilter extends AbstractHTMLTableFilter impleme
 	/**
 	 * {@inheritdoc}
 	 */
-	public function is_value_allowed($value)
+	public function is_value_allowed(mixed $value): bool
 	{
 		if (is_numeric($value))
 		{
@@ -61,7 +61,7 @@ class PlanningHTMLTableCategorySQLFilter extends AbstractHTMLTableFilter impleme
 	/**
 	 * {@inheritdoc}
 	 */
-	protected function set_value($value)
+	protected function set_value(mixed $value): void
 	{
 		foreach ($this->options as $option)
 		{
@@ -73,7 +73,7 @@ class PlanningHTMLTableCategorySQLFilter extends AbstractHTMLTableFilter impleme
 		}
 	}
 
-    protected function get_sql_value_parameter_prefix()
+    protected function get_sql_value_parameter_prefix(): string
     {
         return __CLASS__ . '_' . self::$param_id_index++;
     }

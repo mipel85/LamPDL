@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 02 09
 */
 
 class FinancialRequestsMemberController extends DefaultModuleController
 {
-    private $items_number = 0;
-    private $ids = array();
+    private int $items_number = 0;
+    private array $ids = array();
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -21,7 +21,7 @@ class FinancialRequestsMemberController extends DefaultModuleController
         return $this->generate_response($current_page);
     }
 
-    private function build_table()
+    private function build_table(): int
     {
         $columns = array(
             new HTMLTableColumn($this->lang['financial.monitoring'], '', array('css_class' => 'col-xlarge')),
@@ -211,7 +211,7 @@ class FinancialRequestsMemberController extends DefaultModuleController
         return $table->get_page_number();
     }
 
-    protected function get_template_string_content()
+    protected function get_template_string_content(): string
     {
         return '
             # INCLUDE MENU #
@@ -221,7 +221,7 @@ class FinancialRequestsMemberController extends DefaultModuleController
         ';
     }
 
-    private function build_legend()
+    private function build_legend(): Template
     {
         $view = new FileTemplate('financial/FinancialPendingLegend.tpl');
         $view->add_lang($this->lang);
@@ -233,7 +233,7 @@ class FinancialRequestsMemberController extends DefaultModuleController
         return $view;
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!FinancialAuthorizationsService::check_authorizations()->contribution()) {
             $error_controller = PHPBoostErrors::user_not_authorized();
@@ -241,7 +241,7 @@ class FinancialRequestsMemberController extends DefaultModuleController
         }
     }
 
-    private function generate_response($page = 1)
+    private function generate_response(int $page = 1): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
 

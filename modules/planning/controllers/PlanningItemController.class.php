@@ -3,15 +3,15 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2026 11 10
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class PlanningItemController extends DefaultModuleController
 {
-    private $email_form;
+    private ?HTMLForm $email_form = null;
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
         $this->build_view();
@@ -19,7 +19,7 @@ class PlanningItemController extends DefaultModuleController
         return $this->generate_response();
     }
 
-    private function get_item()
+    private function get_item(): PlanningItem
     {
         if ($this->item === null)
         {
@@ -41,7 +41,7 @@ class PlanningItemController extends DefaultModuleController
         return $this->item;
     }
 
-    private function build_view()
+    private function build_view(): void
     {
         $item = $this->get_item();
         $this->build_email_form();
@@ -62,7 +62,7 @@ class PlanningItemController extends DefaultModuleController
         }
     }
 
-    private function build_email_form()
+    private function build_email_form(): void
     {
         $category = $this->item->get_category();
         $category_name = $category->get_id() == Category::ROOT_CATEGORY ? $this->get_item()->get_activity_other() : $category->get_name();
@@ -95,7 +95,7 @@ class PlanningItemController extends DefaultModuleController
     }
 
     /* permet d'envoyer un mail de contact à l'auteur de la contribution depuis la fiche de l'événement */
-    private function send_email()
+    private function send_email(): bool
     {
         $category = $this->item->get_category();
         $category_name = $category->get_id() == Category::ROOT_CATEGORY ? $this->get_item()->get_activity_other() : $category->get_name();
@@ -118,7 +118,7 @@ class PlanningItemController extends DefaultModuleController
         return $send_email->try_to_send($item_email);
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         $item = $this->get_item();
 
@@ -143,12 +143,12 @@ class PlanningItemController extends DefaultModuleController
     /**
      * {@inheritdoc}
      */
-    protected function get_template_to_use()
+    protected function get_template_to_use(): Template
     {
         return new FileTemplate('planning/PlanningItemController.tpl');
     }
 
-    private function generate_response()
+    private function generate_response(): SiteDisplayResponse
     {
         $item = $this->get_item();
         $category = $item->get_category();

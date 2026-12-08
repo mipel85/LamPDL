@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class PlanningDeleteItemController extends DefaultModuleController
 {
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         AppContext::get_session()->csrf_get_protect();
 
@@ -32,7 +32,7 @@ class PlanningDeleteItemController extends DefaultModuleController
         AppContext::get_response()->redirect(($request->get_url_referrer() && !TextHelper::strstr($request->get_url_referrer(), PlanningUrlBuilder::display($item->get_category()->get_id(), $item->get_category()->get_rewrited_name(), $item->get_id(), $item->get_rewrited_link())->rel()) ? $request->get_url_referrer() : PlanningUrlBuilder::home()), StringVars::replace_vars($this->lang['planning.message.success.delete'], array('title' => $title)));
     }
 
-    private function get_item(HTTPRequestCustom $request)
+    private function get_item(HTTPRequestCustom $request): PlanningItem
     {
         $id = $request->get_getint('id', 0);
         if (!empty($id))
@@ -46,7 +46,7 @@ class PlanningDeleteItemController extends DefaultModuleController
                     $error_controller = PHPBoostErrors::unexisting_page();
                     DispatchManager::redirect($error_controller);
                 }
-        }
+        } DispatchManager::redirect(PHPBoostErrors::unexisting_page());
     }
 }
 ?>

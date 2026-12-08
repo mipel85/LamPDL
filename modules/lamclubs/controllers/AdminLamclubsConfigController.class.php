@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 01 18
  */
 
 class AdminLamclubsConfigController extends DefaultAdminModuleController
 {
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->build_form();
 
@@ -24,7 +24,7 @@ class AdminLamclubsConfigController extends DefaultAdminModuleController
         return new DefaultAdminDisplayResponse($this->view);
     }
 
-    private function build_form()
+    private function build_form(): void
     {
         $form = new HTMLForm(__CLASS__);
 
@@ -49,7 +49,7 @@ class AdminLamclubsConfigController extends DefaultAdminModuleController
         $this->form = $form;
     }
 
-    private function save()
+    private function save(): void
     {
         $this->config->set_authorizations($this->form->get_value('authorizations')->build_auth_array());
 

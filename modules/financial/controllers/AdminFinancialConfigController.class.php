@@ -3,21 +3,21 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2025 01 29
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class AdminFinancialConfigController extends DefaultAdminModuleController
 {
-    private $reset_form;
-    private $reset_button;
+    private ?HTMLForm $reset_form = null;
+    private ?FormButtonSubmit $reset_button = null;
 
-    protected function get_template_string_content()
+    protected function get_template_string_content(): string
     {
         return '# INCLUDE MESSAGE_HELPER # # INCLUDE CONTENT # # INCLUDE RESET #';
     }
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->build_form();
         $this->build_reset_form();
@@ -40,7 +40,7 @@ class AdminFinancialConfigController extends DefaultAdminModuleController
         return new DefaultAdminDisplayResponse($this->view);
     }
 
-    private function build_form()
+    private function build_form(): void
     {
         $form = new HTMLForm(__CLASS__);
 
@@ -71,7 +71,7 @@ class AdminFinancialConfigController extends DefaultAdminModuleController
         $this->form = $form;
     }
 
-    private function build_reset_form()
+    private function build_reset_form(): void
     {
         $reset_form = new HTMLForm(__CLASS__ . '_reset');
         $reset_form->set_css_class('bgc notice');
@@ -96,9 +96,9 @@ class AdminFinancialConfigController extends DefaultAdminModuleController
         $this->reset_form = $reset_form;
     }
 
-    private function save()
+    private function save(): void
     {
-        $this->config->set_winter_break($this->form->get_value('winter_break'));
+        $this->config->set_winter_break((bool)$this->form->get_value('winter_break'));
         $this->config->set_authorizations($this->form->get_value('authorizations')->build_auth_array());
 
         FinancialConfig::save();

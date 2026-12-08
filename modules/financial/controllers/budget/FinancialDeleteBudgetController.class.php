@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class FinancialDeleteBudgetController extends DefaultModuleController
 {
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         AppContext::get_session()->csrf_get_protect();
 
@@ -31,7 +31,7 @@ class FinancialDeleteBudgetController extends DefaultModuleController
         AppContext::get_response()->redirect(FinancialUrlBuilder::home(), StringVars::replace_vars($this->lang['planning.message.success.delete'], array('title' => $budget->get_name())));
     }
 
-    private function get_budget(HTTPRequestCustom $request)
+    private function get_budget(HTTPRequestCustom $request): FinancialBudgetItem
     {
         $id = $request->get_getint('id', 0);
         if (!empty($id))
@@ -45,7 +45,7 @@ class FinancialDeleteBudgetController extends DefaultModuleController
                     $error_controller = PHPBoostErrors::unexisting_page();
                     DispatchManager::redirect($error_controller);
                 }
-        }
+        } DispatchManager::redirect(PHPBoostErrors::unexisting_page());
     }
 }
 ?>

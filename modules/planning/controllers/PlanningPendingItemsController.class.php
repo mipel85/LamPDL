@@ -3,16 +3,16 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class PlanningPendingItemsController extends DefaultModuleController
 {
-    private $items_number = 0;
-    private $ids = array();
+    private int $items_number = 0;
+    private array $ids = array();
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -23,7 +23,7 @@ class PlanningPendingItemsController extends DefaultModuleController
         return $this->generate_response($current_page);
     }
 
-    private function build_table()
+    private function build_table(): int
     {
         $columns = array(
             new HTMLTableColumn($this->lang['date.date'], 'start_date'),
@@ -99,7 +99,7 @@ class PlanningPendingItemsController extends DefaultModuleController
         return $table->get_page_number();
     }
 
-    private function execute_multiple_delete_if_needed(HTTPRequestCustom $request)
+    private function execute_multiple_delete_if_needed(HTTPRequestCustom $request): void
     {
         if ($request->get_string('delete-selected-elements', false))
         {
@@ -134,7 +134,7 @@ class PlanningPendingItemsController extends DefaultModuleController
         }
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!CategoriesAuthorizationsService::check_authorizations()->contribution())
         {
@@ -143,7 +143,7 @@ class PlanningPendingItemsController extends DefaultModuleController
         }
     }
 
-    private function generate_response($page = 1)
+    private function generate_response(int $page = 1): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
 

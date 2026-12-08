@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2025 06 17
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class FinancialRequestFormController extends DefaultModuleController
 {
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
         $budget_params = FinancialBudgetService::get_budget_params($request->get_value('budget_id'));
@@ -35,7 +35,7 @@ class FinancialRequestFormController extends DefaultModuleController
         return $this->generate_response($this->view, $request);
     }
 
-    private function build_form($budget_params)
+    private function build_form(array $budget_params): void
     {
         $description = $this->lang['financial.request.allocated.budget'] . ' : ' . $budget_params['unit_amount'];
         if ($budget_params['bill_needed'] != 0)
@@ -109,34 +109,34 @@ class FinancialRequestFormController extends DefaultModuleController
         $this->form = $form;
     }
 
-    private function save($budget_params)
+    private function save(array $budget_params): void
     {
         $item = $this->get_item();
-        $item->set_budget_id($budget_params['id']);
+        $item->set_budget_id((int)$budget_params['id']);
 
         $item->set_request_type($budget_params['budget_type'] . ' - ' . $budget_params['fiscal_year']);
         $item->set_rewrited_type(Url::encode_rewrite($item->get_request_type()));
 
-        $item->set_lamclubs_id($this->form->get_value('club_infos')->get_raw_value());
+        $item->set_lamclubs_id((int)$this->form->get_value('club_infos')->get_raw_value());
         $item->set_event_date($this->form->get_value('event_date'));
-        $item->set_sender_name($this->form->get_value('sender_name'));
-        $item->set_sender_email($this->form->get_value('sender_email'));
-        $item->set_request_description($this->form->get_value('request_description'));
+        $item->set_sender_name((string)$this->form->get_value('sender_name'));
+        $item->set_sender_email((string)$this->form->get_value('sender_email'));
+        $item->set_request_description((string)$this->form->get_value('request_description'));
 
         if ($budget_params['use_dl'])
         {
             $club = LamclubsService::get_item($item->get_lamclubs_id());
             $ffam_nb = $club->get_ffam_nb();
-                $item->set_estimate_amount($this->form->get_value('estimate_amount'));
+                $item->set_estimate_amount((int)$this->form->get_value('estimate_amount'));
 
             if (Url::to_rel($this->form->get_value('invoice_url')) !== $item->get_invoice_url()->rel())
             {
                 $filename = $this->get_filename($this->form->get_value('invoice_url'));
                 $renamed_file = copy(
                     PATH_TO_ROOT . $this->form->get_value('invoice_url'),
-                    PATH_TO_ROOT . '/financial/files/' . $ffam_nb . '_' . $filename
+                    PATH_TO_ROOT . '/modules/financial/files/' . $ffam_nb . '_' . $filename
                 );
-                $item->set_invoice_url(new Url('/financial/files/' . $ffam_nb . '_' . $filename));
+                $item->set_invoice_url(new Url('/modules/financial/files/' . $ffam_nb . '_' . $filename));
             } else
                 $item->set_invoice_url(new Url($this->form->get_value('invoice_url')));
         }
@@ -164,7 +164,7 @@ class FinancialRequestFormController extends DefaultModuleController
         FinancialRequestService::clear_cache();
     }
 
-    private function send_email()
+    private function send_email(): bool
     {
         $item = $this->get_item();
         $club = LamclubsService::get_item($item->get_lamclubs_id());
@@ -220,7 +220,7 @@ class FinancialRequestFormController extends DefaultModuleController
     }
 
     // envoi mail de confirmation à l'auteur de la demande 
-    private function send_confirm_email()
+    private function send_confirm_email(): bool
     {
         $item = $this->get_item();
         $club = LamclubsService::get_item($item->get_lamclubs_id());
@@ -248,7 +248,7 @@ class FinancialRequestFormController extends DefaultModuleController
         return $send_email->try_to_send($item_email);
     }
 
-    private function send_invoice_email()
+    private function send_invoice_email(): bool
     {
         $item = $this->get_item();
         $club = LamclubsService::get_item($item->get_lamclubs_id());
@@ -297,7 +297,7 @@ class FinancialRequestFormController extends DefaultModuleController
         return $send_email->try_to_send($item_email);
     }
 
-    private function build_contribution_fieldset($form)
+    private function build_contribution_fieldset(HTMLForm $form): void
     {
         if ($this->get_item()->get_id() === null && $this->is_contributor_member())
         {
@@ -320,12 +320,12 @@ class FinancialRequestFormController extends DefaultModuleController
         }
     }
 
-    private function is_contributor_member()
+    private function is_contributor_member(): bool
     {
         return (!FinancialAuthorizationsService::check_authorizations()->write() && FinancialAuthorizationsService::check_authorizations()->contribution());
     }
 
-    private function get_item()
+    private function get_item(): FinancialRequestItem
     {
         if ($this->item === null)
         {
@@ -349,7 +349,7 @@ class FinancialRequestFormController extends DefaultModuleController
         return $this->item;
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         $item = $this->get_item();
 
@@ -375,13 +375,13 @@ class FinancialRequestFormController extends DefaultModuleController
         }
     }
 
-    private function get_filename($url)
+    private function get_filename(string $url): string
     {
         $path_parts = explode('/', $url);
         return end($path_parts);
     }
 
-    private function contribution_actions(FinancialRequestItem $item)
+    private function contribution_actions(FinancialRequestItem $item): void
     {
         if ($this->is_contributor_member())
         {
@@ -416,7 +416,7 @@ class FinancialRequestFormController extends DefaultModuleController
         }
     }
 
-    private function redirect($budget_params)
+    private function redirect(array $budget_params): void
     {
         $item = $this->get_item();
         if ($this->is_new_item)
@@ -428,7 +428,7 @@ class FinancialRequestFormController extends DefaultModuleController
         }
     }
 
-    private function generate_response(View $view, HTTPRequestCustom $request)
+    private function generate_response(View $view, HTTPRequestCustom $request): SiteDisplayResponse
     {
         $item = $this->get_item();
 

@@ -3,18 +3,18 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2026 02 05
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2024 02 25
  */
 
 class PlanningHomeController extends DefaultModuleController
 {
-    private $items_number = 0;
-    private $ids = array();
-    private $hide_delete_input = array();
-    private $display_multiple_delete = true;
+    private int $items_number = 0;
+    private array $ids = array();
+    private array $hide_delete_input = array();
+    private bool $display_multiple_delete = true;
 
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -34,7 +34,7 @@ class PlanningHomeController extends DefaultModuleController
         return $this->generate_response($current_page);
     }
 
-    private function build_table()
+    private function build_table(): int
     {
         $columns = array(
             new HTMLTableColumn($this->lang['date.date'], 'start_date'),
@@ -144,7 +144,7 @@ class PlanningHomeController extends DefaultModuleController
         return $table->get_page_number();
     }
 
-    private function build_warnings()
+    private function build_warnings(): void
     {
         $this->view = new FileTemplate('planning/PlanningWarningsController.tpl');
         $this->view->add_lang(LangLoader::get_all_langs('planning'));
@@ -157,7 +157,7 @@ class PlanningHomeController extends DefaultModuleController
         ));
     }
 
-    private function build_call_to_action()
+    private function build_call_to_action(): Template
     {
         $view = new FileTemplate('planning/PlanningAddController.tpl');
         $view->add_lang(LangLoader::get_all_langs('planning'));
@@ -170,7 +170,7 @@ class PlanningHomeController extends DefaultModuleController
         return $view;
     }
 
-    protected function get_template_string_content()
+    protected function get_template_string_content(): string
     {
         return '
             # INCLUDE MESSAGE_HELPER #
@@ -179,7 +179,7 @@ class PlanningHomeController extends DefaultModuleController
         ';
     }
 
-    private function execute_multiple_delete_if_needed(HTTPRequestCustom $request)
+    private function execute_multiple_delete_if_needed(HTTPRequestCustom $request): void
     {
         if ($request->get_string('delete-selected-elements', false))
         {
@@ -211,7 +211,7 @@ class PlanningHomeController extends DefaultModuleController
         }
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         if (!CategoriesAuthorizationsService::check_authorizations()->read())
         {
@@ -220,7 +220,7 @@ class PlanningHomeController extends DefaultModuleController
         }
     }
 
-    private function generate_response($page = 1)
+    private function generate_response(int $page = 1): SiteDisplayResponse
     {
         $response = new SiteDisplayResponse($this->view);
         $graphical_environment = $response->get_graphical_environment();
@@ -234,7 +234,7 @@ class PlanningHomeController extends DefaultModuleController
         return $response;
     }
 
-    public static function get_view()
+    public static function get_view(): Template
     {
         $object = new self('planning');
         $object->check_authorizations();

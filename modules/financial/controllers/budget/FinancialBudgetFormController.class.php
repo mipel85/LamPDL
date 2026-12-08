@@ -3,13 +3,13 @@
  * @copyright   &copy; 2005-2023 PHPBoost
  * @license     https://www.gnu.org/licenses/gpl-3.0.html GNU/GPL-3.0
  * @author      Sebastien LARTIGUE <babsolune@phpboost.com>
- * @version     PHPBoost 6.0 - last update: 2024 12 11
+ * @version     PHPBoost 6.1 - last update: 2026 12 08
  * @since       PHPBoost 6.0 - 2020 01 18
  */
 
 class FinancialBudgetFormController extends DefaultModuleController
 {
-    public function execute(HTTPRequestCustom $request)
+    public function execute(HTTPRequestCustom $request): mixed
     {
         $this->check_authorizations();
 
@@ -26,7 +26,7 @@ class FinancialBudgetFormController extends DefaultModuleController
         return $this->generate_response($this->view);
     }
 
-    private function build_form(HTTPRequestCustom $request)
+    private function build_form(HTTPRequestCustom $request): void
     {
         $budget = $this->get_budget();
 
@@ -79,7 +79,7 @@ class FinancialBudgetFormController extends DefaultModuleController
         $this->form = $form;
     }
 
-    private function get_budget()
+    private function get_budget(): FinancialBudgetItem
     {
         if ($this->item === null)
         {
@@ -104,7 +104,7 @@ class FinancialBudgetFormController extends DefaultModuleController
         return $this->item;
     }
 
-    private function check_authorizations()
+    private function check_authorizations(): void
     {
         $budget = $this->get_budget();
 
@@ -130,28 +130,28 @@ class FinancialBudgetFormController extends DefaultModuleController
         }
     }
 
-    private function save()
+    private function save(): void
     {
         $budget = $this->get_budget();
 
-        $budget->set_budget_domain($this->form->get_value('budget_domain'));
-        $budget->set_budget_type($this->form->get_value('budget_type'));
+        $budget->set_budget_domain((string)$this->form->get_value('budget_domain'));
+        $budget->set_budget_type((string)$this->form->get_value('budget_type'));
 
-        $budget->set_fiscal_year($this->form->get_value('fiscal_year'));
-        $budget->set_annual_amount($this->form->get_value('annual_amount'));
-        $budget->set_unit_amount($this->form->get_value('unit_amount'));
-        $budget->set_max_amount($this->form->get_value('max_amount'));
-        $budget->set_quantity($this->form->get_value('quantity'));
-        $budget->set_use_dl($this->form->get_value('use_dl'));
-        $budget->set_bill_needed($this->form->get_value('bill_needed'));
-        $budget->set_budget_description($this->form->get_value('budget_description'));
+        $budget->set_fiscal_year((int)$this->form->get_value('fiscal_year'));
+        $budget->set_annual_amount((int)$this->form->get_value('annual_amount'));
+        $budget->set_unit_amount((string)$this->form->get_value('unit_amount'));
+        $budget->set_max_amount((int)$this->form->get_value('max_amount'));
+        $budget->set_quantity((int)$this->form->get_value('quantity'));
+        $budget->set_use_dl((int)$this->form->get_value('use_dl'));
+        $budget->set_bill_needed((int)$this->form->get_value('bill_needed'));
+        $budget->set_budget_description((string)$this->form->get_value('budget_description'));
 
         if ($this->is_new_item)
         {
-            $budget->set_real_amount($this->form->get_value('annual_amount'));
-            $budget->set_temp_amount($this->form->get_value('annual_amount'));
-            $budget->set_real_quantity($this->form->get_value('quantity'));
-            $budget->set_temp_quantity($this->form->get_value('quantity'));
+            $budget->set_real_amount((float)$this->form->get_value('annual_amount'));
+            $budget->set_temp_amount((int)$this->form->get_value('annual_amount'));
+            $budget->set_real_quantity((int)$this->form->get_value('quantity'));
+            $budget->set_temp_quantity((int)$this->form->get_value('quantity'));
             $budget_id = FinancialBudgetService::add_budget($budget);
             $budget->set_id($budget_id);
         }else
@@ -162,7 +162,7 @@ class FinancialBudgetFormController extends DefaultModuleController
         FinancialBudgetService::clear_cache();
     }
 
-    private function redirect()
+    private function redirect(): void
     {
         $budget = $this->get_budget();
         if ($this->is_new_item)
@@ -171,7 +171,7 @@ class FinancialBudgetFormController extends DefaultModuleController
         }else AppContext::get_response()->redirect(($this->form->get_value('referrer') ? $this->form->get_value('referrer') : FinancialUrlBuilder::home()), StringVars::replace_vars($this->lang['financial.message.success.edit'], array('budget_type' => $budget->get_budget_type())));
     }
 
-    private function generate_response(View $view)
+    private function generate_response(View $view): SiteDisplayResponse
     {
         $budget = $this->get_budget();
 
