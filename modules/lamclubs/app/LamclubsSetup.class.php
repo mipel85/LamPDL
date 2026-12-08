@@ -91,19 +91,55 @@ class LamclubsSetup extends DefaultModuleSetup
             echo '<div class="message-helper bgc-full error">Erreur lors de l\'ouverture du fichier CSV.</div>';
         }
 
-        $this->create_member_extended_field($clubs_choices);
+        $this->create_member_extended_fields($clubs_choices);
     }
 
-    private function create_member_extended_field(array $clubs_choices): void
+    private function create_member_extended_fields(array $clubs_choices): void
+    {
+        $yes_no_choices = array(
+            'Oui' => array('is_default' => false, 'title' => 'Oui'),
+            'Non' => array('is_default' => false, 'title' => 'Non')
+        );
+
+        // L'ordre des appels donne l'ordre d'affichage des champs
+        $this->add_member_extended_field(self::$votre_club, 'f_votre_club', 'MemberSimpleSelectExtendedField', array(
+            'description' => 'Choisir votre Club dans la liste déroulante',
+            'choices'     => $clubs_choices,
+            'required'    => true
+        ));
+        $this->add_member_extended_field('Dirigeant de Club', 'f_dirigeant_de_club', 'MemberSimpleChoiceExtendedField', array(
+            'description' => 'Cochez oui si vous êtes désigné comme dirigeant par votre Club. Cette option sera validée après vérification de votre licence par l\'administrateur.',
+            'choices'     => $yes_no_choices,
+            'required'    => true
+        ));
+        $this->add_member_extended_field('Votre nom', 'f_votre_nom', 'MemberShortTextExtendedField', array(
+            'required'    => true
+        ));
+        $this->add_member_extended_field('Numéro de licence', 'f_numrodelicence', 'MemberShortTextExtendedField', array(
+            'description' => 'Votre numéro de licence FFAM.',
+            'required'    => true,
+            'regex'       => '1' // chiffres uniquement
+        ));
+        // Champ du noyau : créé ici avant lui (les modules sont installés en premier), pour avoir notre description
+        $this->add_member_extended_field('Site internet', 'user_website', 'MemberShortTextExtendedField', array(
+            'description' => 'Vous pouvez renseigner l\'adresse du site de votre club si vous le souhaitez.',
+            'regex'       => '5', // adresse web
+            'freeze'      => true
+        ));
+    }
+
+    private function add_member_extended_field(string $name, string $field_name, string $field_type, array $options = array()): void
     {
         $extended_field = new ExtendedField();
-        $extended_field->set_name(self::$votre_club);
-        $extended_field->set_field_name('f_votre_club');
-        $extended_field->set_field_type('MemberSimpleSelectExtendedField');
-        $extended_field->set_possible_values($clubs_choices);
-        $extended_field->set_is_required(true);
+        $extended_field->set_name($name);
+        $extended_field->set_field_name($field_name);
+        $extended_field->set_field_type($field_type);
+        $extended_field->set_description($options['description'] ?? '');
+        $extended_field->set_possible_values($options['choices'] ?? array());
+        $extended_field->set_regex($options['regex'] ?? '0');
+        $extended_field->set_is_required($options['required'] ?? false);
         $extended_field->set_display(true);
-        $extended_field->set_is_freeze(false);
+        $extended_field->set_is_freeze($options['freeze'] ?? false);
         ExtendedFieldsService::add($extended_field);
     }
 }
