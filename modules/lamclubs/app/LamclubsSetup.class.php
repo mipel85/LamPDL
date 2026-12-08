@@ -10,12 +10,14 @@
 class LamclubsSetup extends DefaultModuleSetup
 {
     public static string $lamclubs_table;
+    public static string $lamclubs_recipient_email_table;
     
     private static string $votre_club = 'Votre Club';
 
     public static function __static(): void
     {
         self::$lamclubs_table = PREFIX . 'lamclubs';
+        self::$lamclubs_recipient_email_table = PREFIX . 'lamclubs_recipient_email';
     }
 
     public function upgrade(string $installed_version): mixed
@@ -39,12 +41,13 @@ class LamclubsSetup extends DefaultModuleSetup
 
     private function drop_tables(): void
     {
-        PersistenceContext::get_dbms_utils()->drop(array(self::$lamclubs_table));
+        PersistenceContext::get_dbms_utils()->drop(array(self::$lamclubs_table, self::$lamclubs_recipient_email_table));
     }
 
     private function create_tables(): void
     {
         $this->create_lamclubs_table();
+        $this->create_recipient_email_table();
     }
 
     private function create_lamclubs_table(): void
@@ -63,6 +66,22 @@ class LamclubsSetup extends DefaultModuleSetup
             )
         );
         PersistenceContext::get_dbms_utils()->create_table(self::$lamclubs_table, $fields, $options);
+    }
+
+    // Destinataires des mails de planning et financial ; département 0 = destinataires de toutes les demandes
+    private function create_recipient_email_table(): void
+    {
+        $fields = array(
+            'id'              => array('type' => 'integer', 'length' => 11, 'autoincrement' => true, 'notnull' => 1),
+            'recipient_name'  => array('type' => 'string', 'length' => 255, 'notnull' => 1, 'default' => "''"),
+            'recipient_email' => array('type' => 'string', 'length' => 255, 'notnull' => 1, 'default' => "''"),
+            'recipient_dept'  => array('type' => 'integer', 'length' => 3, 'notnull' => 1, 'default' => 0),
+            'recipient_role'  => array('type' => 'string', 'length' => 255, 'notnull' => 1, 'default' => "''")
+        );
+        $options = array(
+            'primary' => array('id')
+        );
+        PersistenceContext::get_dbms_utils()->create_table(self::$lamclubs_recipient_email_table, $fields, $options);
     }
 
     private function insert_data(): void
@@ -92,6 +111,30 @@ class LamclubsSetup extends DefaultModuleSetup
         }
 
         $this->create_member_extended_fields($clubs_choices);
+        $this->insert_recipient_email_data();
+    }
+
+    // Le CSV contient des adresses personnelles : il peut être absent, la table reste alors vide
+    private function insert_recipient_email_data(): void
+    {
+        $file = PATH_TO_ROOT . '/modules/lamclubs/data/lamclubs_recipient_email.csv';
+        if (is_file($file) && ($handle = fopen($file, 'r')) !== FALSE)
+        {
+            while(($data = fgetcsv($handle, 1000, ';', '"', '\\')) !== FALSE)
+            {
+                if (count($data) < 5)
+                    continue; // ligne vide ou incomplète
+
+                PersistenceContext::get_querier()->insert(self::$lamclubs_recipient_email_table, array(
+                    'id'              => (int)$data[0],
+                    'recipient_name'  => $data[1],
+                    'recipient_email' => trim($data[2]),
+                    'recipient_dept'  => (int)$data[3],
+                    'recipient_role'  => $data[4]
+                ));
+            }
+            fclose($handle);
+        }
     }
 
     private function create_member_extended_fields(array $clubs_choices): void

@@ -1,0 +1,2 @@
+# Les fichiers CSV ne doivent pas être téléchargeables depuis le web
+Require all denied
