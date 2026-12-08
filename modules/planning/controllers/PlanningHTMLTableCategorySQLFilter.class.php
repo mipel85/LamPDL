@@ -27,7 +27,7 @@ class PlanningHTMLTableCategorySQLFilter extends AbstractHTMLTableFilter impleme
 		$search_category_children_options->add_authorizations_bits(Category::WRITE_AUTHORIZATIONS);
 		$search_category_children_options->add_authorizations_bits(Category::READ_AUTHORIZATIONS);
 
-		$this->options = FormFieldCategoriesSelect::generate_options('', $search_category_children_options, true);
+		$this->options = FormFieldCategoriesSelect::generate_options(Category::ROOT_CATEGORY, $search_category_children_options, true);
 
 		$select = CategoriesService::get_categories_manager()->get_select_categories_form_field($db_field, $label, '', $search_category_children_options, array(), $this->options);
 
