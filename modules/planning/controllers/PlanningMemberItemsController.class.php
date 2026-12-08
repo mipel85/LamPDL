@@ -51,7 +51,7 @@ class PlanningMemberItemsController extends DefaultModuleController
         $table_model->add_filter(new HTMLTableEqualsFromListSQLFilter('department', 'filter3', $this->lang['planning.club.department'], array(44 => 44, 49 => 49, 53 => 53, 72 => 72, 85 => 85)));
         $table_model->add_filter(new HTMLTableCategorySQLFilter('filter4', $this->lang['planning.activities']));
 
-        $table_model->add_permanent_filter('lamclubs_id = ' . LamclubsService::get_user_club($this->get_member()->get_id()));
+        $table_model->add_permanent_filter('lamclubs_id = ' . (int)LamclubsService::get_user_club($this->get_member()->get_id()));
 
         $table = new HTMLTable($table_model);
         $table->set_filters_fieldset_class_HTML();

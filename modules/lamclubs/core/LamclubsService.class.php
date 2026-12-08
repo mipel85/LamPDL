@@ -115,25 +115,28 @@ class LamclubsService
      * Get the club id regarding the user club
      *
      * @param  int $user_id
-     * @return int $club_id id of the club
+     * @return int|null $club_id id of the club, null if the member has no club
      */
     public static function get_user_club(int $user_id): ?int
     {
         if ($user_id != -1)
         {
-            $result_ext = self::$db_querier->select_single_row_query('SELECT ext.*
-                FROM ' . DB_TABLE_MEMBER_EXTENDED_FIELDS . ' ext
-                WHERE ext.user_id = :user_id', array('user_id' => $user_id)
-            );
-            $club = (string)$result_ext['f_votre_club'];
-            $user_club = explode(' - ', $club);
-            $user_ffam_nb = $user_club[0];
+            try
+            {
+                $result_ext = self::$db_querier->select_single_row_query('SELECT ext.*
+                    FROM ' . DB_TABLE_MEMBER_EXTENDED_FIELDS . ' ext
+                    WHERE ext.user_id = :user_id', array('user_id' => $user_id)
+                );
+                $club = (string)$result_ext['f_votre_club'];
+                $user_ffam_nb = explode(' - ', $club)[0];
 
-            $result_club = self::$db_querier->select_single_row_query('SELECT club.*
-                FROM ' . LamclubsSetup::$lamclubs_table . ' club
-                WHERE club.ffam_nb = :ffam_nb', array('ffam_nb' => $user_ffam_nb)
-            );
-            return $result_club['club_id'];
+                return self::get_club_from_ffam($user_ffam_nb)->get_club_id();
+            }
+            catch (RowNotFoundException $e)
+            {
+                // Membre sans club (l'administrateur créé à l'installation par exemple)
+                return null;
+            }
         }
         else {
             $club_ids = [];

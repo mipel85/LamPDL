@@ -93,7 +93,14 @@ class FinancialRequestService
     public static function get_club_requests(string $ffam_nb): array
     {
         $requests = [];
-        $club_id = LamclubsService::get_club_from_ffam($ffam_nb)->get_club_id();
+        try
+        {
+            $club_id = LamclubsService::get_club_from_ffam($ffam_nb)->get_club_id();
+        }
+        catch (RowNotFoundException $e)
+        {
+            return $requests; // membre sans club
+        }
         $result = self::$db_querier->select('SELECT fr.*
             FROM ' . FinancialSetup::$financial_request_table . ' fr
             WHERE fr.lamclubs_id = ' . $club_id
@@ -135,7 +142,7 @@ class FinancialRequestService
             'C_MY_REQUESTS'       => FinancialUrlBuilder::display_member_items($current_user_id)->rel() == $current_page,
             'C_USER_HAS_REQUESTS' => count(self::get_user_requests($current_user_id)) > 0,
             'C_ALL_REQUESTS'      => FinancialUrlBuilder::display_pending_items()->rel() === $current_page,
-            'C_LEVEL_LIGUE'       => $current_user_group[1] == 2,
+            'C_LEVEL_LIGUE'       => ($current_user_group[1] ?? 0) == 2,
             'U_MY_CLUB_REQUESTS'  => FinancialUrlBuilder::display_club_items($current_user_club)->rel(),
             'U_MY_REQUESTS'       => FinancialUrlBuilder::display_member_items($current_user_id)->rel(),
             'U_ALL_REQUESTS'      => FinancialUrlBuilder::display_pending_items()->rel(),
