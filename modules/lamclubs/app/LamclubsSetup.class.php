@@ -67,8 +67,7 @@ class LamclubsSetup extends DefaultModuleSetup
 
     private function insert_data(): void
     {
-        $this->create_member_extended_field();
-        
+        $clubs_choices = array();
         $file = PATH_TO_ROOT . '/modules/lamclubs/data/lamclubs.csv';
         if (($handle = fopen($file, 'r')) !== FALSE)
         {
@@ -81,26 +80,31 @@ class LamclubsSetup extends DefaultModuleSetup
                     'department'  => $data[3],
                     'website_url' => $data[4]
                 ));
+
+                // Même format que les listes créées dans l'administration : "ffam_nb - département - nom"
+                $title = $data[2] . ' - ' . $data[3] . ' - ' . $data[1];
+                $clubs_choices[preg_replace('/\s+/u', '', $title)] = array('is_default' => false, 'title' => addslashes($title));
             }
             fclose($handle);
         }else
         {
             echo '<div class="message-helper bgc-full error">Erreur lors de l\'ouverture du fichier CSV.</div>';
         }
-    }
-    
-    private function create_member_extended_field(): void
-	{
-		$lang = LangLoader::get_all_langs('lamclubs');
 
-		$extended_field = new ExtendedField();
-		$extended_field->set_name(self::$votre_club);
-		$extended_field->set_field_name(self::$votre_club);
-		$extended_field->set_field_type('MemberSimpleSelectExtendedField');
-		$extended_field->set_is_required(true);
-		$extended_field->set_display(true);
-		$extended_field->set_is_freeze(false);
-		ExtendedFieldsService::add($extended_field);
-	}
+        $this->create_member_extended_field($clubs_choices);
+    }
+
+    private function create_member_extended_field(array $clubs_choices): void
+    {
+        $extended_field = new ExtendedField();
+        $extended_field->set_name(self::$votre_club);
+        $extended_field->set_field_name('f_votre_club');
+        $extended_field->set_field_type('MemberSimpleSelectExtendedField');
+        $extended_field->set_possible_values($clubs_choices);
+        $extended_field->set_is_required(true);
+        $extended_field->set_display(true);
+        $extended_field->set_is_freeze(false);
+        ExtendedFieldsService::add($extended_field);
+    }
 }
 ?>
